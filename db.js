@@ -26,6 +26,12 @@ async function init() {
       runs INT, extras INT, legal BOOLEAN, wicket BOOLEAN,
       PRIMARY KEY (match_id, seq)
     )`);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id SERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'fan' CHECK (role IN ('fan','admin'))
+    )`);
 }
 
 module.exports = { pool, init };

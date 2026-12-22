@@ -7,7 +7,7 @@ function send(ws, data) {
   if (ws.readyState === 1) ws.send(JSON.stringify(data));
 }
 
-function attach(server) {
+function attach(server, onConnect = () => {}) {
   const wss = new WebSocketServer({ server, path: '/ws' });
 
   wss.on('connection', async (ws, req) => {
@@ -15,6 +15,7 @@ function attach(server) {
     const since = parseInt(url.searchParams.get('since'), 10) || 0;
     const client = { ws, matchId: url.searchParams.get('matchId'), queue: [] };
     clients.add(client);
+    onConnect();
     ws.on('close', () => clients.delete(client));
     ws.on('error', () => clients.delete(client));
 
@@ -41,4 +42,4 @@ function broadcast(ball) {
   }
 }
 
-module.exports = { attach, broadcast };
+module.exports = { attach, broadcast, count: () => clients.size };

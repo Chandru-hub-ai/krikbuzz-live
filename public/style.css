@@ -52,3 +52,14 @@ button { margin-top: 10px; background: var(--gold); color: #1a1200; border: 0; b
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+.actions { display: flex; gap: 8px; align-items: center; }
+.actions button { margin: 0; padding: 7px 14px; font-size: 12px; border-radius: 99px; }
+dialog { margin: auto; width: min(360px, calc(100% - 32px)); background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
+dialog::backdrop { background: #000a; }
+dialog label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+dialog input { display: block; width: 100%; margin-top: 4px; padding: 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 16px Inter, sans-serif; }
+dialog button { width: 100%; }
+button.link { background: none; color: var(--muted); }
+button:disabled { opacity: .6; }
+#authError { color: var(--red); font-size: 13px; }

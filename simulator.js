@@ -52,9 +52,17 @@ async function load() {
   return s;
 }
 
-function start(onBall = () => {}) {
-  let state = null;
-  async function tick() {
+const IDLE_MS = 5 * 60 * 1000;
+let state = null;
+let onBall = () => {};
+let viewers = () => 0;
+let lastActive = Date.now();
+let timer = null;
+let queue = Promise.resolve();
+
+// One ball at a time, so the timer and the admin endpoint never clash
+function bowl() {
+  const job = queue.then(async () => {
     try {
       if (!state) state = await load();
       const b = makeBall(state);
@@ -63,15 +71,39 @@ function start(onBall = () => {}) {
         `INSERT INTO balls (${cols}) VALUES (${cols.map((_, i) => '$' + (i + 1))})`,
         Object.values(b));
       state.seq = b.seq;
+      const game = state.game;
       apply(state, b);
       onBall({ type: 'ball', ...b });
+      if (state.game !== game) {
+        await pool.query("DELETE FROM balls WHERE match_id='demo' AND game < $1", [state.game - 4]);
+      }
+      return b;
     } catch (e) {
-      console.error(e.message);
       state = null;
+      throw e;
     }
-    setTimeout(tick, 2000);
-  }
-  tick();
+  });
+  queue = job.catch(() => {});
+  return job;
 }
 
-module.exports = { start };
+// Sleeps when nobody is watching, so the free database can suspend
+async function tick() {
+  timer = null;
+  if (!viewers() && Date.now() - lastActive > IDLE_MS) return;
+  try { await bowl(); } catch (e) { console.error(e.message); }
+  if (!timer) timer = setTimeout(tick, 2000);
+}
+
+function wake() {
+  lastActive = Date.now();
+  if (!timer) timer = setTimeout(tick, 0);
+}
+
+function start(ballHandler, viewerCount) {
+  onBall = ballHandler;
+  viewers = viewerCount;
+  wake();
+}
+
+module.exports = { start, wake, bowl, apply };

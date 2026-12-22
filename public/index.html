@@ -12,7 +12,10 @@
 <body>
   <header class="top">
     <h1>Krik<span>buzz</span></h1>
-    <p id="status" class="pill" role="status" data-state="wait">Connecting</p>
+    <div class="actions">
+      <p id="status" class="pill" role="status" data-state="wait">Connecting</p>
+      <button id="account" type="button">Log in</button>
+    </div>
   </header>
 
   <main>
@@ -50,6 +53,19 @@
       <ol id="feed" class="feed"></ol>
     </section>
   </main>
+  <dialog id="authBox" aria-labelledby="authTitle">
+    <form id="authForm">
+      <h2 id="authTitle">Log in</h2>
+      <label id="nameRow" hidden>Name <input name="name" maxlength="50" autocomplete="name"></label>
+      <label>Email <input name="email" type="email" required autocomplete="email"></label>
+      <label>Password <input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
+      <p id="authError" role="alert"></p>
+      <button id="authSubmit">Log in</button>
+      <button id="authSwitch" type="button" class="link">New here? Sign up</button>
+      <button id="authClose" type="button" class="link">Close</button>
+    </form>
+  </dialog>
   <script src="app.js"></script>
+  <script src="auth.js"></script>
 </body>
 </html>
