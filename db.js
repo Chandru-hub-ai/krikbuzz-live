@@ -1,6 +1,20 @@
 const { Pool } = require('pg');
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+// Accepts the value even if it was pasted with quotes or a leading "psql"
+const raw = process.env.DATABASE_URL || '';
+const url = (raw.match(/postgres(ql)?:\/\/[^\s'"]+/) || [])[0];
+if (!url) {
+  console.error(raw
+    ? 'DATABASE_URL is set but is not a postgresql:// string'
+    : 'DATABASE_URL is missing. Add it in Render > Environment');
+  process.exit(1);
+}
+if (url.includes('****')) {
+  console.error('DATABASE_URL has a masked password (****). Copy it again from Neon');
+  process.exit(1);
+}
+
+const pool = new Pool({ connectionString: url });
 // Neon closes idle connections; without this the server would crash
 pool.on('error', e => console.error('DB:', e.message));
 
