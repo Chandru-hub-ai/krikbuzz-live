@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krikbuzz Live</title>
+<h2>Krikbuzz Live</h2>
+<p id="status" role="status">Connecting...</p>
+<div id="feed"></div>
+<script>
+let last = 0;
+const feed = document.getElementById('feed');
+const status = document.getElementById('status');
+
+function connect() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(`${proto}://${location.host}/ws?matchId=demo&since=${last}`);
+  ws.onopen = () => status.textContent = 'Live';
+  ws.onmessage = e => {
+    const b = JSON.parse(e.data);
+    if (b.type !== 'ball') return;
+    last = b.seq;
+    const line = document.createElement('div');
+    line.textContent = `#${b.seq}  ${b.over_no}.${b.ball_no}  ${b.batter}: ` +
+      (b.wicket ? 'WICKET' : b.legal ? `${b.runs} run` : 'WIDE');
+    feed.prepend(line);
+    while (feed.children.length > 50) feed.lastChild.remove();
+  };
+  ws.onclose = () => {
+    status.textContent = 'Reconnecting...';
+    setTimeout(connect, 1000);
+  };
+}
+connect();
+</script>
+</html>

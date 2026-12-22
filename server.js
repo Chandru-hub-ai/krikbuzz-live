@@ -1,16 +1,4 @@
 const express = require('express');
-const hub = require('./hub');
-const app = express();
-app.use(express.json());
-
-app.use(express.static('public'));
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok' });
-});
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server on port ${PORT}`));
-const express = require('express');
 const { pool, init } = require('./db');
 const simulator = require('./simulator');
 const hub = require('./hub');
