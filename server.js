@@ -26,6 +26,20 @@ app.get('/api/matches/:id/balls', async (req, res) => {
   }
 });
 
+// All balls of the game in progress, so the scoreboard never loads old games
+app.get('/api/matches/:id/current', async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT * FROM balls WHERE match_id=$1 AND game=
+         (SELECT MAX(game) FROM balls WHERE match_id=$1) ORDER BY seq`,
+      [req.params.id]);
+    res.json({ balls: rows.map(b => ({ type: 'ball', ...b })) });
+  } catch (e) {
+    console.error(e.message);
+    res.status(500).json({ error: 'Could not load the match' });
+  }
+});
+
 const PORT = process.env.PORT || 3000;
 init().then(() => {
   const server = app.listen(PORT, () => console.log(`Server on port ${PORT}`));
