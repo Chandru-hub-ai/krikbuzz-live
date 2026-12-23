@@ -69,3 +69,7 @@ button:disabled { opacity: .6; }
 .ask input { flex: 1; min-width: 0; padding: 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 16px Inter, sans-serif; }
 .ask button { margin: 0; }
 #answer:not(:empty) { margin-top: 12px; font-size: 14px; line-height: 1.5; }
+
+.picks { display: flex; gap: 8px; margin-top: 8px; }
+.picks button { flex: 1; margin: 0; padding: 14px 0; font-size: 16px; }
+#predictMsg:not(:empty) { margin-top: 10px; font-size: 13px; color: var(--green); }

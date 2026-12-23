@@ -1,4 +1,5 @@
 (() => {
+  const $ = id => document.getElementById(id);
   const form = $('authForm');
   let signup = false;
   let session = null;
@@ -49,6 +50,7 @@
   });
 
   save(session);
+  window.getSession = () => session;
 
   $('askForm').addEventListener('submit', async e => {
     e.preventDefault();

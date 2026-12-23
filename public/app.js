@@ -67,6 +67,8 @@ function render(fresh) {
     $('need').textContent = legal ? Math.round(rate * 20) : '–';
   }
 
+  window.onLatestBall?.(now);
+
   $('over').replaceChildren(...inn.filter(b => b.over_no === now.over_no).map(b => {
     const li = el('li');
     li.append(chip(b));

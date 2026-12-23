@@ -33,6 +33,13 @@ async function init() {
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'fan' CHECK (role IN ('fan','admin'))
     )`);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS predictions (
+      user_id INT NOT NULL REFERENCES users(id), match_id TEXT NOT NULL,
+      game INT NOT NULL, innings INT NOT NULL, over_no INT NOT NULL,
+      bucket INT NOT NULL, points INT,
+      PRIMARY KEY (user_id, match_id, game, innings, over_no)
+    )`);
 }
 
 module.exports = { pool, init };

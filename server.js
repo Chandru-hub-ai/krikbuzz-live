@@ -4,6 +4,7 @@ const simulator = require('./simulator');
 const hub = require('./hub');
 const auth = require('./auth');
 const ai = require('./ai');
+const predictions = require('./predictions');
 
 const app = express();
 app.use(express.json());
@@ -56,6 +57,8 @@ app.post('/api/matches/:id/simulate', auth.requireRole('admin'), async (req, res
   }
 });
 
+app.use('/api/matches/:id', predictions.router);
+
 const asked = new Map(); // user id -> recent question times
 
 app.post('/api/matches/:id/ask', auth.requireRole('fan', 'admin'), async (req, res) => {
@@ -83,6 +86,7 @@ init().then(auth.seedAdmin).then(() => {
   hub.attach(server, simulator.wake);
   simulator.start(ball => {
     hub.broadcast(ball);
+    predictions.score(ball).catch(e => console.error(e.message));
     // Not awaited: the live feed never waits for the AI
     if (hub.count()) ai.commentary(ball, hub.broadcast).catch(e => console.error(e.message));
   }, hub.count);

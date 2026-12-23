@@ -34,6 +34,16 @@
       <ol id="over" class="balls" aria-label="Balls in this over"></ol>
     </section>
 
+    <section class="card" aria-labelledby="predictTitle">
+      <h2 id="predictTitle">Predict the next over</h2>
+      <p id="predictOver" class="eyebrow"></p>
+      <div id="picks" class="picks"><button type="button">0-5</button><button type="button">6-10</button><button type="button">11+</button></div>
+      <p id="predictMsg" role="status"></p>
+      <h2 class="eyebrow">Leaderboard</h2>
+      <p id="noLeaders" class="empty">No points yet. Make the first prediction.</p>
+      <table><tbody id="leaders"></tbody></table>
+    </section>
+
     <section class="card" aria-labelledby="crease">
       <h2 id="crease">At the crease</h2>
       <table>
@@ -74,7 +84,8 @@
       <button id="authClose" type="button" class="link">Close</button>
     </form>
   </dialog>
-  <script src="app.js"></script>
   <script src="auth.js"></script>
+  <script src="app.js"></script>
+  <script src="predict.js"></script>
 </body>
 </html>
