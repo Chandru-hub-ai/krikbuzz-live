@@ -73,3 +73,8 @@ button:disabled { opacity: .6; }
 .picks { display: flex; gap: 8px; margin-top: 8px; }
 .picks button { flex: 1; margin: 0; padding: 14px 0; font-size: 16px; }
 #predictMsg:not(:empty) { margin-top: 10px; font-size: 13px; color: var(--green); }
+
+.messages { list-style: none; max-height: 260px; overflow-y: auto; margin-bottom: 10px; }
+.messages li { padding: 6px 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.messages b { color: var(--gold); margin-right: 8px; }
+#chatMsg:not(:empty) { color: var(--red); font-size: 13px; margin-top: 8px; }

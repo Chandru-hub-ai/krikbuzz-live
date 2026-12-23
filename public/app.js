@@ -117,10 +117,14 @@ function setStatus(state, text) {
 function connect() {
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
   const ws = new WebSocket(`${proto}://${location.host}/ws?matchId=demo&since=${last}`);
-  ws.onopen = () => setStatus('live', 'Live');
+  ws.onopen = () => {
+    setStatus('live', 'Live');
+    window.onReconnect?.(); // fetch chat missed while offline
+  };
   ws.onmessage = e => {
     const msg = JSON.parse(e.data);
     if (msg.type === 'ball') add(msg);
+    if (msg.type === 'chat') window.onChat?.(msg);
     if (msg.type === 'commentary') {
       const ball = balls.find(b => b.seq === msg.seq);
       if (ball) { ball.commentary = msg.text; render(false); }

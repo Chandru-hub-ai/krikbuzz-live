@@ -65,6 +65,17 @@
       <p id="answer" aria-live="polite"></p>
     </section>
 
+    <section class="card" aria-labelledby="chatTitle">
+      <h2 id="chatTitle">Fan chat</h2>
+      <p id="noChat" class="empty">No messages yet. Say hello.</p>
+      <ul id="messages" class="messages" aria-live="polite"></ul>
+      <form id="chatForm" class="ask">
+        <input id="chatText" aria-label="Your message" placeholder="Cheer your team" maxlength="200" required>
+        <button id="send">Send</button>
+      </form>
+      <p id="chatMsg" role="alert"></p>
+    </section>
+
     <section class="card" aria-labelledby="feedTitle">
       <h2 id="feedTitle">Ball by ball</h2>
       <p id="empty" class="empty">Loading the match…</p>
@@ -87,5 +98,6 @@
   <script src="auth.js"></script>
   <script src="app.js"></script>
   <script src="predict.js"></script>
+  <script src="chat.js"></script>
 </body>
 </html>

@@ -40,6 +40,11 @@ async function init() {
       bucket INT NOT NULL, points INT,
       PRIMARY KEY (user_id, match_id, game, innings, over_no)
     )`);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS chat (
+      id SERIAL PRIMARY KEY, match_id TEXT NOT NULL,
+      name TEXT NOT NULL, text TEXT NOT NULL
+    )`);
 }
 
 module.exports = { pool, init };

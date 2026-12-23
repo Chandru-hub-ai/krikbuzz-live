@@ -5,6 +5,7 @@ const hub = require('./hub');
 const auth = require('./auth');
 const ai = require('./ai');
 const predictions = require('./predictions');
+const chat = require('./chat');
 
 const app = express();
 app.use(express.json());
@@ -58,6 +59,7 @@ app.post('/api/matches/:id/simulate', auth.requireRole('admin'), async (req, res
 });
 
 app.use('/api/matches/:id', predictions.router);
+app.use('/api/matches/:id', chat(hub.broadcast));
 
 const asked = new Map(); // user id -> recent question times
 
