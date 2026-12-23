@@ -46,6 +46,15 @@
       </table>
     </section>
 
+    <section class="card" aria-labelledby="askTitle">
+      <h2 id="askTitle">Ask the match</h2>
+      <form id="askForm" class="ask">
+        <input id="question" aria-label="Your question" placeholder="Who is the top scorer?" maxlength="200" required>
+        <button id="askButton">Ask</button>
+      </form>
+      <p id="answer" aria-live="polite"></p>
+    </section>
+
     <section class="card" aria-labelledby="feedTitle">
       <h2 id="feedTitle">Ball by ball</h2>
       <p id="empty" class="empty">Loading the match…</p>

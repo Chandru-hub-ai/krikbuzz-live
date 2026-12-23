@@ -94,6 +94,7 @@ function render(fresh) {
   $('feed').replaceChildren(...balls.slice(-40).reverse().map((b, i) => {
     const li = el('li', undefined, fresh && i === 0 ? 'new' : '');
     li.append(el('span', `${b.over_no}.${b.ball_no}`, 'num'), chip(b), el('p', describe(b)));
+    if (b.commentary) li.lastChild.append(el('small', b.commentary));
     return li;
   }));
 }
@@ -118,6 +119,10 @@ function connect() {
   ws.onmessage = e => {
     const msg = JSON.parse(e.data);
     if (msg.type === 'ball') add(msg);
+    if (msg.type === 'commentary') {
+      const ball = balls.find(b => b.seq === msg.seq);
+      if (ball) { ball.commentary = msg.text; render(false); }
+    }
   };
   ws.onclose = () => {
     setStatus('wait', 'Reconnecting');

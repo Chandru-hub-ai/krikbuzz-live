@@ -63,3 +63,9 @@ dialog button { width: 100%; }
 button.link { background: none; color: var(--muted); }
 button:disabled { opacity: .6; }
 #authError { color: var(--red); font-size: 13px; }
+
+.feed small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.ask { display: flex; gap: 8px; }
+.ask input { flex: 1; min-width: 0; padding: 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 16px Inter, sans-serif; }
+.ask button { margin: 0; }
+#answer:not(:empty) { margin-top: 12px; font-size: 14px; line-height: 1.5; }

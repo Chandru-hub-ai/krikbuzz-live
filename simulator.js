@@ -1,4 +1,5 @@
 const { pool } = require('./db');
+const { template } = require('./ai');
 
 const TEAMS = [
   ['Arun','Bala','Charan','Dinesh','Eswar','Farook','Gokul','Hari','Irfan','Jeeva','Karthik'],
@@ -66,6 +67,7 @@ function bowl() {
     try {
       if (!state) state = await load();
       const b = makeBall(state);
+      b.commentary = template(b);
       const cols = Object.keys(b);
       await pool.query(
         `INSERT INTO balls (${cols}) VALUES (${cols.map((_, i) => '$' + (i + 1))})`,

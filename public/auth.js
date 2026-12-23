@@ -49,4 +49,24 @@
   });
 
   save(session);
+
+  $('askForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!session) { setMode(false); return $('authBox').showModal(); }
+    $('askButton').disabled = true;
+    $('answer').textContent = 'Checking the data…';
+    try {
+      const res = await fetch('/api/matches/demo/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+        body: JSON.stringify({ question: $('question').value })
+      });
+      if (res.status === 401) save(null);
+      const data = await res.json();
+      $('answer').textContent = data.answer || data.error;
+    } catch {
+      $('answer').textContent = 'Network problem. Try again.';
+    }
+    $('askButton').disabled = false;
+  });
 })();

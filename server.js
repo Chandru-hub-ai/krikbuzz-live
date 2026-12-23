@@ -3,6 +3,7 @@ const { pool, init } = require('./db');
 const simulator = require('./simulator');
 const hub = require('./hub');
 const auth = require('./auth');
+const ai = require('./ai');
 
 const app = express();
 app.use(express.json());
@@ -55,9 +56,34 @@ app.post('/api/matches/:id/simulate', auth.requireRole('admin'), async (req, res
   }
 });
 
+const asked = new Map(); // user id -> recent question times
+
+app.post('/api/matches/:id/ask', auth.requireRole('fan', 'admin'), async (req, res) => {
+  const question = typeof req.body?.question === 'string' ? req.body.question.trim() : '';
+  if (!question || question.length > 200)
+    return res.status(400).json({ error: 'Ask a question (max 200 characters)' });
+  const times = (asked.get(req.user.id) || []).filter(t => Date.now() - t < 60000);
+  if (times.length >= 5) return res.status(429).json({ error: 'Too many questions. Wait a minute.' });
+  asked.set(req.user.id, [...times, Date.now()]);
+  try {
+    const { rows } = await pool.query(
+      `SELECT * FROM balls WHERE match_id=$1 AND game=
+         (SELECT MAX(game) FROM balls WHERE match_id=$1) ORDER BY seq`,
+      [req.params.id]);
+    res.json({ answer: await ai.ask(question, rows) });
+  } catch (e) {
+    console.error(e.message);
+    res.status(500).json({ error: 'Could not answer right now' });
+  }
+});
+
 const PORT = process.env.PORT || 3000;
 init().then(auth.seedAdmin).then(() => {
   const server = app.listen(PORT, () => console.log(`Server on port ${PORT}`));
   hub.attach(server, simulator.wake);
-  simulator.start(hub.broadcast, hub.count);
+  simulator.start(ball => {
+    hub.broadcast(ball);
+    // Not awaited: the live feed never waits for the AI
+    if (hub.count()) ai.commentary(ball, hub.broadcast).catch(e => console.error(e.message));
+  }, hub.count);
 }).catch(e => { console.error(e); process.exit(1); });
