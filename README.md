@@ -34,7 +34,7 @@ npm test                                      # unit tests
 BASE_URL=http://localhost:3000 npm test       # plus API contract tests
 node scripts/load.js http://localhost:3000    # 50 WebSocket clients
 ```
-Measured on a local machine: 50 clients, 13 balls, 0 missed, 3 ms spread between the first and last client. This does not include internet latency.
+Measured with 50 clients, 0 missed balls in both runs. Local: 3 ms spread between the first and last client. Live link (from a GitHub Actions runner, 24 Dec): 11 balls, 267 ms worst spread. Spread is the gap between clients, not the delay from the server.
 
 ## API
 | Method and path | Auth |
