@@ -88,6 +88,11 @@ const requireRole = (...roles) => wrap(async (req, res, next) => {
 });
 
 async function seedAdmin() {
+  // Public demo fan for reviewers (fan role only, safe to publish)
+  await pool.query(
+    `INSERT INTO users (email, name, password_hash) VALUES ($1,'Demo Fan',$2)
+     ON CONFLICT (email) DO NOTHING`,
+    ['fan@demo.krikbuzz.app', await hashPassword('demo-fan-123')]);
   const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
   if (!ADMIN_EMAIL || !ADMIN_PASSWORD) return;
   await pool.query(

@@ -1,0 +1,35 @@
+name: tests
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Live URL to run the 50-client test against
+        required: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: ci }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install
+      - name: Start server
+        run: |
+          DATABASE_URL=postgres://postgres:ci@localhost:5432/postgres JWT_SECRET=ci node server.js &
+          sleep 5
+      - name: Unit and contract tests
+        run: BASE_URL=http://localhost:3000 npm test
+      - name: 50-client test (local)
+        run: node scripts/load.js http://localhost:3000
+      - name: 50-client test (live)
+        if: inputs.base_url != ''
+        env:
+          TARGET: ${{ inputs.base_url }}
+        run: node scripts/load.js "$TARGET"

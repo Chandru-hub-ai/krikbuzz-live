@@ -7,13 +7,22 @@ function send(ws, data) {
   if (ws.readyState === 1) ws.send(JSON.stringify(data));
 }
 
+// A ball already sent during replay is skipped, so order stays strict
+function deliver(c, msg) {
+  if (msg.type === 'ball') {
+    if (msg.seq <= c.last) return;
+    c.last = msg.seq;
+  }
+  send(c.ws, msg);
+}
+
 function attach(server, onConnect = () => {}) {
   const wss = new WebSocketServer({ server, path: '/ws' });
 
   wss.on('connection', async (ws, req) => {
     const url = new URL(req.url, 'http://x');
     const since = parseInt(url.searchParams.get('since'), 10) || 0;
-    const client = { ws, matchId: url.searchParams.get('matchId'), queue: [] };
+    const client = { ws, matchId: url.searchParams.get('matchId'), queue: [], last: since };
     clients.add(client);
     onConnect();
     ws.on('close', () => clients.delete(client));
@@ -23,9 +32,8 @@ function attach(server, onConnect = () => {}) {
       const { rows } = await pool.query(
         'SELECT * FROM balls WHERE match_id=$1 AND seq>$2 ORDER BY seq',
         [client.matchId, since]);
-      let last = since;
-      for (const b of rows) { send(ws, { type: 'ball', ...b }); last = b.seq; }
-      client.queue.filter(b => b.seq > last).forEach(b => send(ws, b));
+      for (const b of rows) deliver(client, { type: 'ball', ...b });
+      client.queue.forEach(m => deliver(client, m));
       client.queue = null;
     } catch (e) {
       console.error(e.message);
@@ -38,7 +46,7 @@ function broadcast(ball) {
   for (const c of clients) {
     if (c.matchId !== ball.match_id) continue;
     if (c.queue) c.queue.push(ball);
-    else send(c.ws, ball);
+    else deliver(c, ball);
   }
 }
 

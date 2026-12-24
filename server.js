@@ -14,6 +14,9 @@ app.use(express.static('public'));
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', auth.router);
 
+app.use('/api/matches/:id', (req, res, next) =>
+  req.params.id === 'demo' ? next() : res.status(404).json({ error: 'No such match' }));
+
 // Any match request wakes the simulator
 app.use('/api/matches', (req, res, next) => { simulator.wake(); next(); });
 
